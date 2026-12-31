@@ -132,6 +132,7 @@ button:focus-visible,a:focus-visible,.pages:focus-visible{outline:3px solid var(
 blockquote{margin:0 0 14px;font:400 20px/1.9 Amiri,serif}
 .bks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bk{font:600 15px/1.4 "Noto Naskh Arabic",serif;border:1px solid currentColor;border-radius:8px;padding:10px 14px}
+#vis{margin-top:22px;font-weight:600}
 cite{display:block;font:700 15px/1.6 "Noto Naskh Arabic",serif;color:var(--red)}
 .mut{background:var(--soft)}
 .mut ul{list-style:none;padding:0;margin:24px 0 0;max-width:75ch}
@@ -165,7 +166,7 @@ dialog button{font:inherit;min-height:44px;padding:0 14px;border:1px solid #fff;
 <section class="band mut"><h2>وثيقة تذكر المطارفة</h2>
 <p class="lead">تذكر رجالًا من المطارفة سنة ٩٧٣هـ، ولا تصل نسبهم بقريم اسمًا بعد اسم.</p><ul><li><h3>وثيقة العطاش المطرفي</h3><p class="by">٤ ربيع الأول ٩٧٣هـ، في عهد الشريف أبي نمي بن بركات</p><blockquote><cite>من نص الوثيقة</cite>والمطرفي المذكور عبد الله بن قطيفان العطاش وعياله علي وحسن</blockquote><blockquote><cite>وفيها أيضًا</cite>وقد تحاضرو الجميع على يد أمير مكة المشرفة الشريف ابو نمي بن بركات</blockquote><p class="note">النص كما نقله الباحث راشد الأحيوي، بإملائه. ولم نطلع على أصل الوثيقة ولا على صورة لها.</p></li></ul></section>
 
-<footer class="band end"><h2>حدود هذا البحث</h2><p>راجعوا أرقام صفحات النصوص الرقمية على المطبوع قبل الاستشهاد بها.</p><p>جُمعت في ديسمبر ٢٠٢٦.</p></footer>
+<footer class="band end"><h2>حدود هذا البحث</h2><p>راجعوا أرقام صفحات النصوص الرقمية على المطبوع قبل الاستشهاد بها.</p><p>جُمعت في ديسمبر ٢٠٢٦.</p><p id="vis" hidden>عدد الزوار: <strong id="vn"></strong></p></footer>
 
 <dialog id="dlg" aria-labelledby="cap"><header><p id="cap"></p><button type="button" id="zoom">تكبير</button><button type="button" id="close">إغلاق</button></header><div id="view"><img id="big" alt=""></div></dialog>
 <script>{
@@ -187,4 +188,10 @@ const z=v=>{$('view').classList.toggle('big',v);$('zoom').textContent=v?'تصغ�
 document.addEventListener('click',e=>{const p=e.target.closest('.pg');if(!p)return;$('big').src=p.dataset.src;$('big').alt=$('cap').textContent=p.dataset.cap;z(false);$('dlg').showModal()});
 $('zoom').addEventListener('click',()=>z(!$('view').classList.contains('big')));
 $('close').addEventListener('click',()=>$('dlg').close());
+// عداد الزوار: كل جهاز يُحسب مرة واحدة، وعند تعذر الخدمة يبقى السطر مخفيًا
+(async()=>{try{if(navigator.webdriver)return;let seen=false;try{seen=localStorage.getItem('counted')==='1'}catch{}
+const ask=async w=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch('https://abacus.jasoncameron.dev/'+w+'/refs-20e4d6dcd570/visitors',{signal:c.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});return r.ok?(await r.json()).value:null}catch{return null}finally{clearTimeout(t)}};
+const v=await ask(seen?'get':'hit');if(!Number.isInteger(v)||v<1)return;
+if(!seen)try{localStorage.setItem('counted','1')}catch{}
+$('vn').textContent=v.toLocaleString('ar-SA-u-nu-arab');$('vis').hidden=false}catch{}})();
 }</script></body></html>
